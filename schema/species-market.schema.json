@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JRos-22/GTL/schema/species-market.schema.json",
+  "title": "Per-species market stats (price check + Sell tab)",
+  "type": "object",
+  "required": ["species", "listedNow", "avgPrice7d"],
+  "properties": {
+    "species": { "type": "integer" },
+    "listedNow": { "type": "integer", "minimum": 0 },
+    "lowestPrice": { "type": ["integer", "null"], "description": "Null when nothing is listed." },
+    "avgPrice7d": { "type": ["integer", "null"], "description": "Average completed sale price over the last 7 days; null when there were no sales." },
+    "updatedAtEpoch": { "type": "integer" }
+  },
+  "examples": [{ "species": 25, "listedNow": 3, "lowestPrice": 9800, "avgPrice7d": 10000, "updatedAtEpoch": 1796140000 }]
+}

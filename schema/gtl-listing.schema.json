@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JRos-22/GTL/schema/gtl-listing.schema.json",
+  "title": "GTL search result page",
+  "type": "object",
+  "required": ["page", "pageSize", "total", "listings"],
+  "properties": {
+    "page": { "type": "integer", "minimum": 1 },
+    "pageSize": { "type": "integer", "minimum": 1, "maximum": 50 },
+    "total": { "type": "integer", "minimum": 0, "description": "Total matches for the filter, for 'Show N results' and page numbers." },
+    "listings": { "type": "array", "items": { "$ref": "#/$defs/listing" } }
+  },
+  "$defs": {
+    "listing": {
+      "type": "object",
+      "required": ["listingId", "species", "level", "nature", "ability", "ivs", "price", "endsAtEpoch"],
+      "properties": {
+        "listingId": { "type": "integer" },
+        "species": { "type": "integer", "description": "National dex number (forms as the client already encodes them)." },
+        "nickname": { "type": "string" },
+        "level": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "gender": { "enum": ["M", "F", "N"] },
+        "shiny": { "type": "boolean" },
+        "nature": { "type": "string" },
+        "ability": { "type": "string" },
+        "hiddenAbility": { "type": "boolean" },
+        "ivs": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 31 }, "minItems": 6, "maxItems": 6 },
+        "evs": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 252 }, "minItems": 6, "maxItems": 6 },
+        "moves": { "type": "array", "items": { "type": "string" }, "maxItems": 4 },
+        "heldItemId": { "type": ["integer", "null"] },
+        "ot": { "type": "string" },
+        "hpCurrent": { "type": "integer" },
+        "hpMax": { "type": "integer" },
+        "originRegion": { "enum": ["Kanto", "Johto", "Hoenn", "Sinnoh", "Unova"] },
+        "price": { "type": "integer", "minimum": 0 },
+        "endsAtEpoch": { "type": "integer", "description": "Unix seconds when the listing expires." }
+      }
+    }
+  }
+}

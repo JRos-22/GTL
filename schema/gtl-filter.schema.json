@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JRos-22/GTL/schema/gtl-filter.schema.json",
+  "title": "GTL Pokémon search filter (filterState v2)",
+  "description": "Every field is optional. A missing field, or a field at its default, does not filter. All filters combine with AND.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "v": { "const": 2 },
+    "text": { "type": "string", "maxLength": 32, "description": "Case-insensitive substring of species name, nickname or OT." },
+    "sort": { "enum": ["newest", "price_asc", "iv_total_desc"], "default": "newest" },
+    "move": { "type": "string", "maxLength": 24, "description": "Matches if any of the four moves contains this text (case-insensitive)." },
+    "nature": { "type": "string", "description": "One of the 25 natures; absent = any." },
+    "ability": { "type": "string", "description": "Exact ability name; absent = any." },
+    "hiddenAbility": { "enum": ["any", "only", "none"], "default": "any" },
+    "eggGroup": { "type": "string", "description": "Matches if either egg group of the species equals this." },
+    "gender": { "enum": ["any", "M", "F", "N"], "default": "any" },
+    "shinyOnly": { "type": "boolean", "default": false },
+    "hideFemaleOnlySpecies": { "type": "boolean", "default": false },
+    "heldItem": { "enum": ["any", "has", "none"], "default": "any" },
+    "ivMin": { "$ref": "#/$defs/ivs", "default": [0, 0, 0, 0, 0, 0], "description": "Per stat (HP, Atk, Def, SpA, SpD, Spe): IV must be >= value." },
+    "ivMax": { "$ref": "#/$defs/ivs", "default": [31, 31, 31, 31, 31, 31], "description": "Per stat: IV must be <= value." },
+    "perfectIvsMin": { "type": "integer", "minimum": 0, "maximum": 6, "default": 0, "description": "Number of IVs equal to 31 must be >= value." },
+    "ivTotalMin": { "type": "integer", "minimum": 0, "maximum": 186, "default": 0 },
+    "evMin": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 252 }, "minItems": 6, "maxItems": 6, "default": [0, 0, 0, 0, 0, 0] },
+    "levelMin": { "type": "integer", "minimum": 1, "maximum": 100, "default": 1 },
+    "levelMax": { "type": "integer", "minimum": 1, "maximum": 100, "default": 100 },
+    "priceMin": { "type": "integer", "minimum": 0 },
+    "priceMax": { "type": "integer", "minimum": 0 },
+    "originRegion": { "enum": ["Kanto", "Johto", "Hoenn", "Sinnoh", "Unova"] },
+    "page": { "type": "integer", "minimum": 1, "default": 1 },
+    "pageSize": { "type": "integer", "minimum": 1, "maximum": 50, "default": 20 }
+  },
+  "$defs": {
+    "ivs": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 31 }, "minItems": 6, "maxItems": 6 }
+  },
+  "examples": [
+    { "v": 2, "ivMin": [0, 28, 0, 0, 0, 28] },
+    { "v": 2, "move": "thunderbolt", "nature": "Timid", "perfectIvsMin": 2, "priceMax": 10000, "sort": "price_asc" }
+  ]
+}

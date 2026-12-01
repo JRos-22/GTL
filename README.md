@@ -3,15 +3,26 @@
 A player-made proposal for a new **Global Trade Link (GTL)** in MonMMO: easier to browse, much better
 search, a real item market, and a few touches that only make sense in MonMMO.
 
-**Try it:** open [`mockup/index.html`](mockup/index.html) in any browser (download the repo, double-click
-the file). It is a clickable prototype with sample data; nothing in it talks to a server.
+**Try it online:** https://jros-22.github.io/GTL/mockup/ — a clickable prototype with sample data;
+nothing in it talks to a server. (Or open [`mockup/index.html`](mockup/index.html) locally.)
 
 | Document | For |
 |---|---|
 | [`docs/CURRENT-ISSUES.md`](docs/CURRENT-ISSUES.md) | What is wrong with today's GTL, with screenshots |
 | [`docs/SPEC.md`](docs/SPEC.md) | Every screen, filter and rule of the proposal, with acceptance criteria |
 | [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | What the client already has, and the server data each feature needs |
+| [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) | **For the MonMMO team:** phased server + client plan, validation, security, testing |
+| [`schema/`](schema/) | JSON Schemas for the v2 search filter, listing page, species stats and item market |
+| [`reference/`](reference/) | Reference Kotlin (filter, SQL builder, market helpers, tests) and a SQL schema |
 | [`mockup/`](mockup/) | The interactive prototype |
+
+## For the MonMMO team
+
+Start with [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md). Phase 1 is client-only fixes; phase 2
+extends the existing `GtlSearchFilterPacket.filterState` with the new filters, validated and clamped
+on the server. The code in [`reference/`](reference/) is a self-contained starting point to copy and
+adapt, not a drop-in: it has not been compiled against MonMMO's code, and names and types will need
+to match the real server.
 
 ## Why
 

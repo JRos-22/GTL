@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JRos-22/GTL/schema/item-market.schema.json",
+  "title": "Item market list and detail",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["itemId", "bestPrice", "stock"],
+        "properties": {
+          "itemId": { "type": "integer" },
+          "category": { "enum": ["Medicine", "Battle item", "Poké Ball", "Held item", "TM", "Berry", "Other"] },
+          "bestPrice": { "type": "integer", "minimum": 0 },
+          "stock": { "type": "integer", "minimum": 0 },
+          "change1h": { "type": ["number", "null"], "description": "Percent change of the reference price over 1 hour." },
+          "change24h": { "type": ["number", "null"] },
+          "change7d": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "detail": {
+      "type": "object",
+      "description": "For the selected item: what the existing GtlItemOrderBook / GtlItemDepth and GtlPriceHistoryPoint already carry.",
+      "properties": {
+        "itemId": { "type": "integer" },
+        "orderBook": { "type": "array", "items": { "type": "object", "required": ["unitPrice", "quantity"], "properties": { "unitPrice": { "type": "integer" }, "quantity": { "type": "integer" } } } },
+        "history30d": { "type": "array", "items": { "type": "object", "required": ["timestampSeconds", "price"], "properties": { "timestampSeconds": { "type": "integer" }, "price": { "type": "integer" } } } }
+      }
+    }
+  }
+}
