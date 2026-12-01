@@ -9,7 +9,8 @@ logic, not a drop-in module.
 
 Low risk, high value; can ship on its own.
 
-1. Show 7+ listings at once (scrolling list or numbered pages) instead of one row per page.
+1. Show 7+ listings at once instead of one row per page, with a numbered page bar under the table
+   (‹ Previous · 1 2 3 … · Next ›, "Showing 21–40 of 237"); see [SPEC.md §1.1](SPEC.md#11-table).
 2. Fix the overlaps listed in [CURRENT-ISSUES.md](CURRENT-ISSUES.md) (pager over row, help text over
    "You receive", escrow note outside the window, clipped empty state, truncated IV totals and tabs).
 3. Show the six IVs as separate cells (the client already has them for the detail view).

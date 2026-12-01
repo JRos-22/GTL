@@ -24,8 +24,16 @@ Each row: icon (from `baked/ui/icons/mon`), name or nickname with species undern
 shiny badge, level, nature, **six IV cells** (HP Atk Def SpA SpD Spe), IV total, region of origin,
 price, price-check badge, time left, **Buy**.
 
-- **Must** show at least 7 rows at once with vertical scrolling or numbered pages
-  (current behaviour of one row per page is the main problem to fix).
+- **Must** show at least 7 rows at once (current behaviour of one row per page is the main problem
+  to fix), with vertical scrolling inside the page.
+- **Must** page the results with a bar under the table, never on top of a row:
+  **‹ Previous · 1 2 3 … 12 · Next ›** and "Showing 21–40 of 237".
+  - Page size 20 by default; **Should** offer 10 / 20 / 50.
+  - Previous is disabled on page 1 and Next on the last page; page numbers come from the `total`
+    the server returns (`ceil(total / pageSize)`).
+  - Changing any filter, the sort or the search text goes back to page 1.
+  - If a page comes back empty because listings sold meanwhile, go to the new last page.
+  - Buying, cancelling or claiming refreshes the current page, not page 1.
 - **Must** colour IV cells so they are distinguishable by lightness, not hue alone:
   31 = gold, 25–30 = teal, 0 = red, others neutral.
 - **Should** show "Ends in N h" in a warning colour when a listing has < 6 hours left.
