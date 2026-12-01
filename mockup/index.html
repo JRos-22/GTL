@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MonMMO GTL – redesign mockup</title>
+<style>
+  :root { --accent: #E5735E; --bg: #0E1621; --panel: #152232; --panel2: #111C2A; --line: #2A3D55; --soft: #1D2D42; --text: #E8EEF5; --muted: #A9B8C9; --dim: #8FA0B4; --gold: #F0CF8C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #070C13; color: var(--text); font: 13px/1.35 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; justify-content: center; padding: 16px; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .app { width: 1280px; height: 640px; position: relative; overflow: hidden; background: var(--bg); border-radius: 18px; display: flex; flex-direction: column; }
+  .hdr { height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: var(--panel2); border-bottom: 1px solid #22344A; }
+  .hdr .bar { width: 10px; height: 28px; border-radius: 4px; background: var(--accent); }
+  .title { font-weight: 700; font-size: 18px; letter-spacing: .08em; }
+  .sub { color: var(--muted); font-size: 12px; }
+  .clock { margin-left: auto; color: #C4D0DD; font-size: 12px; padding: 6px 12px; border-radius: 999px; background: #18263A; }
+  .bal { text-align: right; } .bal b { display: block; color: var(--gold); font-size: 18px; }
+  .x { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+  .tabs { height: 52px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 0 20px; border-bottom: 1px solid var(--soft); }
+  .tab { height: 40px; padding: 0 16px; border-radius: 10px; border: 0; background: transparent; color: #C4D0DD; font-size: 14px; font-weight: 600; }
+  .tab.on { background: var(--accent); color: #10161F; }
+  .badge { margin-left: 8px; display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 9px; background: #E5735E; color: #1A0E0C; font-size: 11px; font-weight: 700; }
+  .body { flex: 1; min-height: 0; display: flex; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 12px 20px; }
+  .side { width: 300px; flex-shrink: 0; border-left: 1px solid var(--soft); background: var(--panel2); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .search { flex: 1; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+  .search input { flex: 1; background: transparent; border: 0; outline: none; font-size: 14px; }
+  .pill { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: #D7E1EC; font-size: 12px; font-weight: 600; }
+  .pill.on { background: var(--accent); border-color: var(--accent); color: #10161F; }
+  .pill.tall { height: 44px; }
+  .btn { height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; }
+  .btn.hot { border-color: var(--accent); }
+  .primary { height: 48px; border-radius: 12px; border: 0; background: var(--accent); color: #10161F; font-weight: 700; font-size: 15px; }
+  .primary[disabled] { background: var(--line); color: var(--muted); cursor: not-allowed; }
+  .summary { display: flex; gap: 14px; color: var(--muted); font-size: 12px; }
+  .cols, .lrow { display: grid; grid-template-columns: 34px minmax(0, 1.5fr) 38px 70px 156px 44px 66px 86px 84px 64px; gap: 8px; align-items: center; }
+  .cols { padding: 0 10px; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 4px; }
+  .lrow { min-height: 48px; padding: 2px 10px; border-radius: 12px; background: var(--panel); border: 1px solid transparent; }
+  .lrow.sel { background: #1E3148; border-color: var(--accent); }
+  .av { display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--bg); flex-shrink: 0; }
+  .ghost { padding: 0; border: 0; background: transparent; text-align: left; }
+  .name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .shiny { margin-left: 6px; font-size: 10px; font-weight: 700; color: #1A1406; background: var(--gold); border-radius: 4px; padding: 1px 5px; }
+  .iv { width: 24px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; background: var(--soft); color: #D7E1EC; }
+  .iv.p { background: #D9B46A; color: #1A1406; } .iv.h { background: #24473F; color: #B6F0DE; } .iv.z { background: #4A1F26; color: #FFB3B3; }
+  .price { font-weight: 700; color: var(--gold); }
+  .buy { height: 36px; border-radius: 10px; border: 0; background: var(--accent); color: #10161F; font-weight: 700; }
+  .nat { height: 40px; padding: 0; border: 0; background: transparent; color: #C4D0DD; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .card { padding: 10px 12px; border-radius: 12px; background: var(--panel); }
+  .kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; font-size: 12px; } .kv span:nth-child(odd) { color: var(--muted); }
+  .bar { height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 4px; }
+  .overlay { position: absolute; inset: 0; background: rgba(4, 8, 14, .72); display: flex; align-items: center; justify-content: center; }
+  .modal { width: 440px; border-radius: 18px; background: var(--panel); border: 1px solid #2E4562; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .warn { display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #2E2414; color: #F5D9A6; font-size: 12px; }
+  .adv { position: absolute; left: 0; right: 0; top: 108px; bottom: 0; background: var(--bg); display: flex; flex-direction: column; }
+  .advgrid { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .advgrid h3 { margin: 0; font-size: 15px; }
+  .fld { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+  .fld input, .fld select { height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
+  .stepper { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+  .stepper.on { border-color: var(--accent); }
+  .stepper button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: #1B2B40; font-size: 15px; }
+  .stepper input { flex: 1; min-width: 0; height: 32px; border: 0; background: transparent; font-weight: 700; text-align: center; }
+  .advbar { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 10px 20px; border-top: 1px solid var(--soft); background: var(--panel2); }
+  .tpl { flex-shrink: 0; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px dashed #3D5574; background: transparent; color: #D7E1EC; font-size: 12px; }
+  .pop { position: absolute; border-radius: 16px; background: #F3F6FA; color: #142032; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); padding: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+  .pop .mute { color: #4A5B70; }
+  .mv { padding: 6px 8px; border-radius: 8px; background: #DDE5EF; font-weight: 600; }
+  .irow { display: grid; grid-template-columns: minmax(0, 1.6fr) 64px 90px 72px 72px 72px; gap: 8px; align-items: center; min-height: 48px; padding: 2px 12px; border-radius: 12px; background: var(--panel); border: 1px solid transparent; text-align: left; }
+  .irow.sel { background: #1E3148; border-color: var(--accent); }
+  .up { color: #7FD8C9; font-weight: 600; font-size: 12px; } .down { color: #F2B27A; font-weight: 600; font-size: 12px; } .flat { color: var(--muted); font-size: 12px; }
+  .ob { position: relative; height: 22px; display: flex; justify-content: space-between; align-items: center; padding: 0 8px; border-radius: 6px; background: var(--panel); font-size: 12px; overflow: hidden; }
+  .ob i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(217, 180, 106, .14); } .ob span { position: relative; }
+  .tag { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; justify-self: start; }
+  .note { position: absolute; right: 14px; bottom: 10px; color: var(--dim); font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+// ---------------------------------------------------------------- sample data (illustrative only)
+const REGION = { Kanto: '#E5735E', Johto: '#D9B46A', Hoenn: '#4FB3A9', Sinnoh: '#8FA3E8', Unova: '#B7BCC6' };
+const STATS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+const STAT_NAMES = { Atk: 'Attack', Def: 'Defense', SpA: 'Sp. Atk', SpD: 'Sp. Def', Spe: 'Speed' };
+const NATURES = { Adamant: ['Atk', 'SpA'], Bold: ['Def', 'Atk'], Brave: ['Atk', 'Spe'], Calm: ['SpD', 'Atk'], Careful: ['SpD', 'SpA'], Gentle: ['SpD', 'Def'], Hasty: ['Spe', 'Def'], Impish: ['Def', 'SpA'], Jolly: ['Spe', 'SpA'], Lax: ['Def', 'SpD'], Lonely: ['Atk', 'Def'], Mild: ['SpA', 'Def'], Modest: ['SpA', 'Atk'], Naive: ['Spe', 'SpD'], Naughty: ['Atk', 'SpD'], Quiet: ['SpA', 'Spe'], Rash: ['SpA', 'SpD'], Relaxed: ['Def', 'Spe'], Sassy: ['SpD', 'Spe'], Timid: ['Spe', 'Atk'], Bashful: null, Docile: null, Hardy: null, Quirky: null, Serious: null };
+const AVG = { Pikachu: 10000, Ponyta: 600, Bidoof: 150, 'Nidoran F': 1200, Abra: 7000, Mankey: 6500, Totodile: 12000, Ralts: 18000, Gyarados: 26000, Eevee: 9500 };
+const L = [
+  { id: 10, name: 'Ralts', nick: 'Lumen', lv: 7, g: 'F', nature: 'Modest', ability: 'Synchronize', hidden: false, ivs: [31, 3, 19, 31, 26, 24], evs: [0, 0, 0, 0, 0, 0], moves: ['Confusion', 'Double Team', 'Teleport', 'Growl'], types: 'Psychic / Fairy', hp: 26, egg: ['Amorphous'], femaleOnly: false, item: 'None', origin: 'Hoenn', ot: 'Mirae', price: 21500, hours: 2, shiny: true },
+  { id: 9, name: 'Gyarados', nick: '', lv: 41, g: 'M', nature: 'Adamant', ability: 'Moxie', hidden: true, ivs: [28, 31, 22, 4, 25, 30], evs: [4, 252, 0, 0, 0, 252], moves: ['Waterfall', 'Dragon Dance', 'Ice Fang', 'Earthquake'], types: 'Water / Flying', hp: 140, egg: ['Water 2', 'Dragon'], femaleOnly: false, item: 'Leftovers', origin: 'Johto', ot: 'Kaito', price: 24000, hours: 150, shiny: false },
+  { id: 8, name: 'Pikachu', nick: 'Zap', lv: 18, g: 'M', nature: 'Lax', ability: 'Static', hidden: false, ivs: [31, 20, 14, 28, 9, 31], evs: [0, 12, 0, 30, 0, 44], moves: ['Thunderbolt', 'Quick Attack', 'Thunder Wave', 'Iron Tail'], types: 'Electric', hp: 47, egg: ['Field', 'Fairy'], femaleOnly: false, item: 'Light Ball', origin: 'Kanto', ot: 'JRos', price: 12500, hours: 5, shiny: false },
+  { id: 7, name: 'Totodile', nick: '', lv: 12, g: 'M', nature: 'Adamant', ability: 'Torrent', hidden: false, ivs: [28, 31, 25, 6, 22, 27], evs: [0, 0, 0, 0, 0, 0], moves: ['Water Gun', 'Bite', 'Scary Face', 'Rage'], types: 'Water', hp: 38, egg: ['Monster', 'Water 1'], femaleOnly: false, item: 'Mystic Water', origin: 'Johto', ot: 'Sora', price: 9800, hours: 70, shiny: false },
+  { id: 6, name: 'Abra', nick: '', lv: 10, g: 'F', nature: 'Timid', ability: 'Magic Guard', hidden: true, ivs: [22, 0, 10, 31, 18, 31], evs: [0, 0, 0, 0, 0, 0], moves: ['Teleport'], types: 'Psychic', hp: 25, egg: ['Human-Like'], femaleOnly: false, item: 'Twisted Spoon', origin: 'Kanto', ot: 'Dani', price: 8900, hours: 40, shiny: false },
+  { id: 5, name: 'Mankey', nick: '', lv: 24, g: 'M', nature: 'Jolly', ability: 'Vital Spirit', hidden: false, ivs: [30, 31, 18, 2, 20, 31], evs: [0, 40, 0, 0, 0, 38], moves: ['Karate Chop', 'Fury Swipes', 'Focus Energy', 'Low Kick'], types: 'Fighting', hp: 60, egg: ['Field'], femaleOnly: false, item: 'Black Belt', origin: 'Kanto', ot: 'Leo', price: 6200, hours: 300, shiny: false },
+  { id: 4, name: 'Eevee', nick: 'Bun', lv: 15, g: 'F', nature: 'Bold', ability: 'Adaptability', hidden: false, ivs: [25, 9, 30, 12, 29, 17], evs: [10, 0, 22, 0, 18, 0], moves: ['Bite', 'Quick Attack', 'Tail Whip', 'Sand Attack'], types: 'Normal', hp: 48, egg: ['Field'], femaleOnly: false, item: 'None', origin: 'Kanto', ot: 'Ines', price: 13000, hours: 96, shiny: false },
+  { id: 3, name: 'Nidoran F', nick: '', lv: 24, g: 'F', nature: 'Gentle', ability: 'Poison Point', hidden: false, ivs: [20, 14, 18, 9, 22, 7], evs: [0, 0, 0, 0, 0, 0], moves: ['Poison Sting', 'Double Kick', 'Bite', 'Fury Swipes'], types: 'Poison', hp: 62, egg: ['Monster', 'Field'], femaleOnly: true, item: 'None', origin: 'Kanto', ot: 'Tocapingas', price: 1000, hours: 310, shiny: false },
+  { id: 2, name: 'Bidoof', nick: '', lv: 3, g: 'M', nature: 'Hasty', ability: 'Simple', hidden: false, ivs: [31, 31, 4, 10, 12, 11], evs: [0, 0, 0, 0, 0, 0], moves: ['Tackle', 'Growl'], types: 'Normal', hp: 16, egg: ['Water 1', 'Field'], femaleOnly: false, item: 'None', origin: 'Sinnoh', ot: 'Pau', price: 100, hours: 312, shiny: false },
+  { id: 1, name: 'Ponyta', nick: '', lv: 5, g: 'F', nature: 'Hardy', ability: 'Run Away', hidden: false, ivs: [12, 8, 22, 4, 10, 30], evs: [0, 0, 0, 0, 0, 0], moves: ['Ember', 'Tail Whip', 'Growl'], types: 'Fire', hp: 21, egg: ['Field'], femaleOnly: false, item: 'None', origin: 'Kanto', ot: 'Nil', price: 400, hours: 288, shiny: false }
+];
+const ITEMS = [
+  { id: 'candy', name: 'Rare Candy', cat: 'Medicine', stock: 142, c: [1.1, 4.7, 6.1], book: [[8900, 6], [8950, 14], [9100, 40], [9400, 22], [9900, 60]], hist: [7.9, 8.1, 8.0, 8.3, 8.2, 8.5, 8.4, 8.6, 8.8, 8.7, 8.9, 9.1, 9.0, 8.8, 8.9] },
+  { id: 'xatk', name: 'X Attack', cat: 'Battle item', stock: 2217, c: [-0.6, -13.3, -10.8], book: [[1570, 5], [1580, 13], [1590, 9], [1600, 16], [1700, 11]], hist: [2.1, 2.0, 2.2, 1.9, 1.8, 1.8, 1.7, 1.75, 1.7, 1.65, 1.6, 1.62, 1.58, 1.6, 1.57] },
+  { id: 'ultra', name: 'Ultra Ball', cat: 'Poké Ball', stock: 980, c: [0, 2.4, -1.2], book: [[1150, 40], [1160, 120], [1200, 300], [1250, 80], [1300, 50]], hist: [1.2, 1.21, 1.19, 1.18, 1.2, 1.17, 1.16, 1.15, 1.14, 1.15, 1.13, 1.12, 1.14, 1.15, 1.15] },
+  { id: 'left', name: 'Leftovers', cat: 'Held item', stock: 31, c: [0.8, 6.2, 15.0], book: [[48000, 2], [49500, 4], [52000, 6], [55000, 9], [60000, 10]], hist: [40, 41, 41.5, 42, 42.4, 43, 44, 44.5, 45, 46, 46.5, 47, 47.2, 47.8, 48] },
+  { id: 'ever', name: 'Everstone', cat: 'Held item', stock: 512, c: [-3.4, -7.7, -13.1], book: [[4780, 10], [4800, 25], [4900, 70], [5100, 30], [5300, 18]], hist: [5.5, 5.4, 5.45, 5.3, 5.25, 5.2, 5.1, 5.05, 5.0, 4.95, 4.9, 4.85, 4.83, 4.8, 4.78] },
+  { id: 'tm24', name: 'TM24 Thunderbolt', cat: 'TM', stock: 18, c: [0, 1.8, 3.2], book: [[31000, 1], [32500, 3], [34000, 4], [36000, 6], [40000, 4]], hist: [29, 29.5, 29.2, 30, 30.4, 30.1, 30.6, 30.9, 30.5, 31, 31.2, 30.9, 31.1, 31.3, 31] },
+  { id: 'oran', name: 'Oran Berry', cat: 'Berry', stock: 4300, c: [0.2, -0.4, 1.0], book: [[90, 300], [95, 800], [100, 1500], [110, 900], [120, 800]], hist: [0.088, 0.089, 0.09, 0.091, 0.09, 0.089, 0.09, 0.091, 0.09, 0.09, 0.089, 0.09, 0.091, 0.09, 0.09] }
+];
+const PARTY = [
+  { id: 'p1', name: 'Pikachu', lv: 18, nature: 'Lax', ivs: [28, 20, 14, 26, 9, 23], origin: 'Kanto', where: 'Party', market: [3, 9800] },
+  { id: 'p2', name: 'Abra', lv: 10, nature: 'Relaxed', ivs: [12, 3, 10, 20, 15, 12], origin: 'Kanto', where: 'Party', market: [5, 6400] },
+  { id: 'p3', name: 'Mankey', lv: 24, nature: 'Timid', ivs: [30, 31, 18, 2, 23, 31], origin: 'Kanto', where: 'Party', market: [2, 6100] },
+  { id: 'p4', name: 'Totodile', lv: 9, nature: 'Adamant', ivs: [21, 27, 15, 8, 14, 19], origin: 'Johto', where: 'PC Box 2', market: [4, 9800] },
+  { id: 'p5', name: 'Eevee', lv: 12, nature: 'Calm', ivs: [18, 11, 22, 25, 30, 14], origin: 'Kanto', where: 'PC Box 1', market: [6, 8800] }
+];
+const DEF = { region: 'All', ivTotal: '', priceMin: '', priceMax: '', shiny: false, ivMin: [0, 0, 0, 0, 0, 0], ivMax: [31, 31, 31, 31, 31, 31], evMin: [0, 0, 0, 0, 0, 0], perfect: 0, move: '', nature: 'Any', ability: 'Any', hidden: 'any', egg: 'Any', gender: 'any', hideFemaleOnly: false, item: 'any', lvMin: '', lvMax: '' };
+const copy = (o) => JSON.parse(JSON.stringify(o));
+const S = { tab: 'pokemon', query: '', sort: 'newest', selected: 8, confirm: null, adv: false, pop: null, f: copy(DEF), balance: 17352, bought: [], itemId: 'candy', qty: 1, cat: 'All', sellId: 'p1', sellPrice: 9600, sellDone: false, claimed: false, regionHere: 'Kanto', badges: 3,
+  templates: [{ name: 'Atk 28+ & Spe 28+', f: { ...copy(DEF), ivMin: [0, 28, 0, 0, 0, 28] } }, { name: '2+ perfect IVs', f: { ...copy(DEF), perfect: 2 } }, { name: 'Johto under ¥10k', f: { ...copy(DEF), region: 'Johto', priceMax: '10000' } }],
+  log: [{ when: 'Today 08:12', kind: 'Sold', text: 'Geodude Lv. 14 to Mira', amount: '+¥877' }, { when: 'Yesterday 21:40', kind: 'Bought', text: 'Rare Candy × 3', amount: '−¥26,700' }, { when: 'Nov 29 18:05', kind: 'Listed', text: 'Oddish Lv. 9 for ¥700', amount: '−¥18 fee' }] };
+
+// ---------------------------------------------------------------- helpers
+const yen = (n) => '¥' + Math.round(n).toLocaleString('en-US');
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ini = (n) => n.replace(/[^A-Za-z ]/g, '').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+const av = (name, origin, size) => `<span class="av" style="width:${size}px;height:${size}px;border-radius:${Math.round(size / 3)}px;font-size:${Math.round(size * .36)}px;background:${REGION[origin] || '#8FA3E8'}">${ini(name)}</span>`;
+const ivc = (v) => `<span class="iv ${v === 31 ? 'p' : v >= 25 ? 'h' : v === 0 ? 'z' : ''}">${v}</span>`;
+const gender = (g) => g === 'F' ? '<span style="color:#F4A3C3">♀</span>' : g === 'M' ? '<span style="color:#8FC1F4">♂</span>' : '';
+function check(price, avg) { const r = price / avg; return r <= .85 ? ['Good deal', '#7FD8C9', '#143430'] : r >= 1.2 ? ['Above average', '#F2B27A', '#3A2614'] : ['Fair price', '#C4D0DD', '#1D2D42']; }
+function ends(h) { return h < 6 ? `<span style="color:#F2B27A;font-weight:700;font-size:12px">Ends in ${h} h</span>` : h < 48 ? `<span style="color:#C4D0DD;font-size:12px">${h} h left</span>` : `<span style="color:var(--muted);font-size:12px">${Math.round(h / 24)} days</span>`; }
+const avail = () => L.filter((l) => !S.bought.includes(l.id));
+
+function results() {
+  const f = S.f, q = S.query.trim().toLowerCase();
+  let r = avail().filter((l) => !q || (l.name + ' ' + l.nick + ' ' + l.ot).toLowerCase().includes(q));
+  r = r.filter((l) => (f.region === 'All' || l.origin === f.region) && (!f.ivTotal || sum(l.ivs) >= +f.ivTotal) && (!f.priceMin || l.price >= +f.priceMin) && (!f.priceMax || l.price <= +f.priceMax)
+    && (!f.shiny || l.shiny) && l.ivs.every((v, i) => v >= f.ivMin[i] && v <= f.ivMax[i]) && l.ivs.filter((v) => v === 31).length >= f.perfect && l.evs.every((v, i) => v >= f.evMin[i])
+    && (!f.move.trim() || l.moves.some((m) => m.toLowerCase().includes(f.move.trim().toLowerCase()))) && (f.nature === 'Any' || l.nature === f.nature) && (f.ability === 'Any' || l.ability === f.ability)
+    && (f.hidden === 'any' || (f.hidden === 'only') === l.hidden) && (f.egg === 'Any' || l.egg.includes(f.egg)) && (f.gender === 'any' || l.g === f.gender) && (!f.hideFemaleOnly || !l.femaleOnly)
+    && (f.item === 'any' || (f.item === 'has') === (l.item !== 'None')) && (!f.lvMin || l.lv >= +f.lvMin) && (!f.lvMax || l.lv <= +f.lvMax));
+  if (S.sort === 'low') r.sort((a, b) => a.price - b.price); else if (S.sort === 'iv') r.sort((a, b) => sum(b.ivs) - sum(a.ivs)); else r.sort((a, b) => b.id - a.id);
+  return r;
+}
+function activeFilters() { let n = 0; for (const k in DEF) { const a = S.f[k], d = DEF[k]; n += Array.isArray(d) ? a.filter((v, i) => v !== d[i]).length : (String(a) !== String(d) ? 1 : 0); } return n; }
+
+// ---------------------------------------------------------------- views
+function pokemonView() {
+  const r = results(), prices = r.map((l) => l.price), n = activeFilters();
+  const rows = r.map((l) => { const [ct, cc] = check(l.price, AVG[l.name]); return `
+    <div class="lrow ${S.selected === l.id ? 'sel' : ''}">
+      <button class="ghost" data-a="info" data-id="${l.id}" aria-label="Quick info for ${esc(l.nick || l.name)}">${av(l.name, l.origin, 32)}</button>
+      <button class="ghost" data-a="select" data-id="${l.id}" style="min-width:0;height:44px"><div class="name">${esc(l.nick || l.name)} ${gender(l.g)}${l.shiny ? '<span class="shiny">SHINY</span>' : ''}</div><div class="sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.nick ? l.name + ' · ' : ''}OT ${esc(l.ot)} · ${l.item === 'None' ? 'no item' : l.item}</div></button>
+      <span>${l.lv}</span>
+      <button class="nat" data-a="nature" data-id="${l.id}" aria-label="What ${l.nature} nature does">${l.nature}</button>
+      <div style="display:flex;gap:2px">${l.ivs.map(ivc).join('')}</div>
+      <b>${sum(l.ivs)}</b>
+      <span style="font-size:11px;font-weight:600;color:${REGION[l.origin]}">${l.origin}</span>
+      <div><div class="price">${yen(l.price)}</div><div style="font-size:10px;font-weight:600;color:${cc}">${ct}</div></div>
+      ${ends(l.hours)}
+      <button class="buy" data-a="buy" data-id="${l.id}">Buy</button>
+    </div>`; }).join('');
+  const sel = avail().find((l) => l.id === S.selected);
+  let side = `<div style="margin:auto;text-align:center;color:var(--muted)">Select a Pokémon to see its IVs, held item, origin and how its price compares.</div>`;
+  if (sel) { const avg = AVG[sel.name], [ct, cc, cb] = check(sel.price, avg), pct = Math.round((sel.price / avg - 1) * 100); side = `
+    <div class="row" style="gap:12px">${av(sel.name, sel.origin, 52)}<div><div style="font-weight:700;font-size:18px">${esc(sel.nick || sel.name)} ${gender(sel.g)}</div><div class="sub">Lv. ${sel.lv} · ${sel.nature} · ${sel.ability}</div></div></div>
+    <div class="kv"><span>Held item</span><span>${sel.item}</span><span>Original trainer</span><span>${esc(sel.ot)}</span><span>Origin</span><span style="color:${REGION[sel.origin]};font-weight:600">${sel.origin}</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px">${sel.ivs.map((v, i) => `<div style="display:grid;grid-template-columns:34px 1fr 24px;gap:8px;align-items:center;font-size:12px"><span class="sub">${STATS[i]}</span><div class="bar"><i style="width:${Math.round(v / 31 * 100)}%;background:${v === 31 ? '#D9B46A' : v >= 25 ? '#4FB3A9' : v === 0 ? '#E07A7A' : '#5D7794'}"></i></div><b style="text-align:right">${v}</b></div>`).join('')}</div>
+    <div class="card" style="font-size:12px;display:flex;flex-direction:column;gap:4px"><div class="row" style="justify-content:space-between"><span class="sub">This listing</span><span class="price">${yen(sel.price)}</span></div><div class="row" style="justify-content:space-between"><span class="sub">${sel.name} average (7 days)</span><span>${yen(avg)}</span></div><div style="margin-top:4px;padding:6px 8px;border-radius:8px;font-weight:600;background:${cb};color:${cc}">${ct} · ${pct === 0 ? 'right at the average' : Math.abs(pct) + '% ' + (pct < 0 ? 'below' : 'above') + ' average'}</div></div>
+    <div style="flex:1"></div><button class="primary" data-a="buy" data-id="${sel.id}">Buy for ${yen(sel.price)}</button>`; }
+  return `<div class="main">
+    <div class="row">
+      <label class="search"><span class="sub">Search</span><input id="q" data-in="query" value="${esc(S.query)}" placeholder="Species, nickname or OT"></label>
+      <button class="btn ${n ? 'hot' : ''}" data-a="adv">Filters${n ? ' · ' + n : ''}</button>
+      ${[['newest', 'Newest'], ['low', 'Lowest price'], ['iv', 'Best IVs']].map(([k, t]) => `<button class="pill tall ${S.sort === k ? 'on' : ''}" data-a="sort" data-v="${k}">${t}</button>`).join('')}
+    </div>
+    <div class="summary"><span>${r.length} listings</span><span>·</span><span>${r.filter((l) => l.shiny).length} shiny</span><span>·</span><span>Lowest ${prices.length ? yen(Math.min(...prices)) : '—'}</span><span>·</span><span>Average ${prices.length ? yen(sum(prices) / prices.length) : '—'}</span></div>
+    <div class="cols"><span></span><span>Pokémon</span><span>Lv</span><span>Nature</span><span>IVs · HP Atk Def SpA SpD Spe</span><span>Total</span><span>Origin</span><span>Price</span><span>Ends</span><span></span></div>
+    <div class="list">${rows || '<div style="padding:40px;text-align:center;color:var(--muted)">No listings match these filters.</div>'}</div>
+  </div><div class="side">${side}</div>`;
+}
+
+function chips(key, opts) { return opts.map(([v, t]) => `<button class="pill ${S.f[key] === v ? 'on' : ''}" data-a="fset" data-k="${key}" data-v="${v}">${t}</button>`).join(''); }
+function advView() {
+  const abil = ['Any', ...[...new Set(L.map((l) => l.ability))].sort()], eggs = ['Any', ...[...new Set(L.flatMap((l) => l.egg))].sort()];
+  const sel = (key, opts, labelFn) => `<select data-in="f.${key}">${opts.map((o) => `<option value="${esc(o)}" ${S.f[key] === o ? 'selected' : ''}>${esc(labelFn(o))}</option>`).join('')}</select>`;
+  const n = results().length;
+  return `<div class="adv"><div class="advgrid">
+    <div style="display:flex;flex-direction:column;gap:10px"><h3>Pokémon</h3>
+      <label class="fld">Knows the move<input id="mv" data-in="f.move" value="${esc(S.f.move)}" placeholder="e.g. Thunderbolt"></label>
+      <label class="fld">Nature${sel('nature', ['Any', ...Object.keys(NATURES).sort()], (o) => o === 'Any' ? 'Any nature' : o + (NATURES[o] ? ` (+${NATURES[o][0]} −${NATURES[o][1]})` : ' (neutral)'))}</label>
+      <label class="fld">Ability${sel('ability', abil, (o) => o === 'Any' ? 'Any ability' : o)}</label>
+      <div class="fld">Hidden ability<div class="row" style="flex-wrap:wrap;gap:6px">${chips('hidden', [['any', 'Any'], ['only', 'Hidden only'], ['none', 'Not hidden']])}</div></div>
+      <label class="fld">Egg group${sel('egg', eggs, (o) => o === 'Any' ? 'Any egg group' : o)}</label>
+      <div class="fld">Gender<div class="row" style="flex-wrap:wrap;gap:6px">${chips('gender', [['any', 'Any'], ['M', '♂ Male'], ['F', '♀ Female'], ['N', 'Genderless']])}</div></div>
+      <div class="row" style="flex-wrap:wrap;gap:6px"><button class="pill ${S.f.shiny ? 'on' : ''}" data-a="ftoggle" data-k="shiny">Shiny only</button><button class="pill ${S.f.hideFemaleOnly ? 'on' : ''}" data-a="ftoggle" data-k="hideFemaleOnly">Hide female-only species</button></div>
+      <div class="fld">Held item<div class="row" style="flex-wrap:wrap;gap:6px">${chips('item', [['any', 'Any'], ['has', 'Has item'], ['none', 'No item']])}</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px"><h3>IVs</h3>
+      <div class="sub">Shows only Pokémon at or above each minimum (and at or below each maximum). Leave 0 and 31 to ignore a stat.</div>
+      <div style="display:grid;grid-template-columns:40px 1fr 1fr;gap:6px;color:var(--dim);font-size:11px;text-transform:uppercase"><span></span><span>Min</span><span>Max</span></div>
+      ${STATS.map((s, i) => `<div style="display:grid;grid-template-columns:40px 1fr 1fr;gap:6px;align-items:center"><b>${s}</b>
+        <div class="stepper ${S.f.ivMin[i] ? 'on' : ''}"><button data-a="ivstep" data-i="${i}" data-d="-1" aria-label="Lower minimum ${s} IV">−</button><input type="number" min="0" max="31" data-in="ivMin" data-i="${i}" value="${S.f.ivMin[i]}" aria-label="Minimum ${s} IV"><button data-a="ivstep" data-i="${i}" data-d="1" aria-label="Raise minimum ${s} IV">+</button></div>
+        <div class="stepper ${S.f.ivMax[i] < 31 ? 'on' : ''}"><input type="number" min="0" max="31" data-in="ivMax" data-i="${i}" value="${S.f.ivMax[i]}" aria-label="Maximum ${s} IV"></div></div>`).join('')}
+      <div class="row" style="justify-content:space-between"><span class="sub">Perfect IVs (31), at least</span><div class="stepper ${S.f.perfect ? 'on' : ''}"><button data-a="perfect" data-d="-1" aria-label="Fewer perfect IVs">−</button><b style="width:44px;text-align:center">${S.f.perfect || 'any'}</b><button data-a="perfect" data-d="1" aria-label="More perfect IVs">+</button></div></div>
+      <label class="fld" style="flex-direction:row;align-items:center;justify-content:space-between">IV total, at least<input type="number" min="0" max="186" data-in="f.ivTotal" value="${esc(S.f.ivTotal)}" placeholder="any" style="width:96px"></label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px"><h3>EVs, level and price</h3>
+      <div class="sub">Minimum EVs (0 to 252 each)</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${STATS.map((s, i) => `<label class="stepper ${S.f.evMin[i] ? 'on' : ''}"><span style="width:30px;text-align:center;color:var(--dim);font-size:11px">${s}</span><input type="number" min="0" max="252" data-in="evMin" data-i="${i}" value="${S.f.evMin[i]}" aria-label="Minimum ${s} EV"></label>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <label class="fld">Level from<input type="number" data-in="f.lvMin" value="${esc(S.f.lvMin)}" placeholder="1"></label><label class="fld">Level to<input type="number" data-in="f.lvMax" value="${esc(S.f.lvMax)}" placeholder="100"></label>
+        <label class="fld">Price from ¥<input type="number" data-in="f.priceMin" value="${esc(S.f.priceMin)}" placeholder="any"></label><label class="fld">Price to ¥<input type="number" data-in="f.priceMax" value="${esc(S.f.priceMax)}" placeholder="any"></label>
+      </div>
+      <div class="fld">Region of origin<div class="row" style="flex-wrap:wrap;gap:6px">${chips('region', ['All', 'Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova'].map((r) => [r, r]))}</div></div>
+    </div></div>
+    <div class="advbar"><span class="sub">Templates</span><div class="row" style="flex:1;min-width:0;overflow-x:auto;gap:6px">${S.templates.map((t, i) => `<button class="tpl" data-a="tpl" data-i="${i}">${esc(t.name)}</button>`).join('')}<button class="tpl" style="border-style:solid;background:#24364D" data-a="save">+ Save current</button></div>
+      <button class="btn" data-a="clear">Clear all</button><button class="primary" style="height:44px;padding:0 18px" data-a="adv">Show ${n} result${n === 1 ? '' : 's'}</button></div></div>`;
+}
+
+function itemsView() {
+  const it = ITEMS.find((x) => x.id === S.itemId), lo = Math.min(...it.hist), hi = Math.max(...it.hist), span = hi - lo || 1, scale = it.book[0][0] / it.hist[it.hist.length - 1];
+  const pts = it.hist.map((v, i) => `${Math.round(8 + i * 312 / (it.hist.length - 1))},${Math.round(84 - (v - lo) / span * 70)}`).join(' ');
+  let need = S.qty, total = 0; for (const [p, q] of it.book) { const t = Math.min(need, q); total += t * p; need -= t; if (!need) break; }
+  const maxQ = Math.max(...it.book.map((b) => b[1])), ok = S.balance >= total;
+  const ch = (v) => `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : 'flat'}">${v > 0 ? '▲ ' : v < 0 ? '▼ ' : ''}${Math.abs(v).toFixed(1)}%</span>`;
+  const list = ITEMS.filter((x) => S.cat === 'All' || x.cat === S.cat).map((x) => `<button class="irow ${x.id === S.itemId ? 'sel' : ''}" data-a="item" data-v="${x.id}"><span><div class="name">${x.name}</div><div class="sub">${x.cat}</div></span><span>${x.stock.toLocaleString('en-US')}</span><span class="price">${yen(x.book[0][0])}</span>${ch(x.c[0])}${ch(x.c[1])}${ch(x.c[2])}</button>`).join('');
+  return `<div class="main"><div class="row" style="flex-wrap:wrap;gap:6px">${['All', 'Medicine', 'Battle item', 'Poké Ball', 'Held item', 'TM', 'Berry'].map((c) => `<button class="pill ${S.cat === c ? 'on' : ''}" data-a="cat" data-v="${c}">${c}</button>`).join('')}</div>
+    <div class="irow" style="background:none;min-height:0;color:var(--dim);font-size:11px;text-transform:uppercase"><span>Item</span><span>Stock</span><span>Best price</span><span>1 h</span><span>24 h</span><span>7 d</span></div>
+    <div class="list">${list}</div></div>
+    <div class="side" style="width:360px"><div class="row" style="justify-content:space-between"><b style="font-size:18px">${it.name}</b><span class="sub">30-day price</span></div>
+    <svg width="328" height="96" viewBox="0 0 328 96" role="img" aria-label="Price history" style="border-radius:10px;background:var(--bg)"><polyline points="8,92 ${pts} 320,92" fill="#D9B46A" fill-opacity=".12"/><polyline points="${pts}" fill="none" stroke="#F0CF8C" stroke-width="2"/></svg>
+    <div class="row sub" style="justify-content:space-between"><span>Low ${yen(lo * scale)}</span><span>Avg ${yen(sum(it.hist) / it.hist.length * scale)}</span><span>High ${yen(hi * scale)}</span></div>
+    <div style="color:var(--dim);font-size:11px;text-transform:uppercase">Order book</div>
+    ${it.book.map(([p, q]) => `<div class="ob"><i style="width:${Math.round(q / maxQ * 100)}%"></i><span>${yen(p)}</span><span style="color:#C4D0DD">${q} listed</span></div>`).join('')}
+    <div style="flex:1"></div>
+    <div class="row"><button class="btn" style="width:44px" data-a="qty" data-d="-1" aria-label="Fewer">−</button><div style="flex:1;text-align:center"><b style="font-size:16px">${S.qty}</b><div class="sub">quantity</div></div><button class="btn" style="width:44px" data-a="qty" data-d="1" aria-label="More">+</button></div>
+    <div class="row" style="justify-content:space-between;font-size:12px"><span class="sub">Total (fills cheapest first)</span><span class="price">${yen(total)}</span></div>
+    <div class="row" style="justify-content:space-between;font-size:12px"><span class="sub">Balance after</span><span>${ok ? yen(S.balance - total) : 'Not enough money'}</span></div>
+    <button class="primary" data-a="buyitem" data-total="${total}" ${ok ? '' : 'disabled'}>${ok ? `Buy ${S.qty} × ${it.name}` : 'Not enough money'}</button></div>`;
+}
+
+function sellView() {
+  const p = PARTY.find((x) => x.id === S.sellId), price = +S.sellPrice || 0, fee = Math.max(25, Math.round(price * .025)), [ct, cc, cb] = check(price || 1, AVG[p.name]);
+  return `<div style="width:420px;flex-shrink:0;padding:12px 16px 12px 20px;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--soft)"><div style="color:var(--dim);font-size:11px;text-transform:uppercase">Choose from your party or PC</div>
+    ${PARTY.map((x) => `<button class="irow ${x.id === S.sellId ? 'sel' : ''}" style="grid-template-columns:36px 1fr auto" data-a="sellpick" data-v="${x.id}">${av(x.name, x.origin, 36)}<span><div class="name">${x.name}</div><div class="sub">Lv. ${x.lv} · ${x.nature} · IV ${sum(x.ivs)}/186</div></span><span class="sub">${x.where}</span></button>`).join('')}</div>
+    <div class="main" style="padding:16px 20px;gap:12px">
+      <div class="row" style="gap:12px">${av(p.name, p.origin, 52)}<div><b style="font-size:20px">${p.name}</b><div class="sub">Lv. ${p.lv} · ${p.nature} · IV total ${sum(p.ivs)}/186</div></div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="card"><div class="sub">Listed now</div><b style="font-size:18px">${p.market[0]}</b></div><div class="card"><div class="sub">Lowest price</div><b class="price" style="font-size:18px">${yen(p.market[1])}</b></div><div class="card"><div class="sub">7-day average</div><b style="font-size:18px">${yen(AVG[p.name])}</b></div></div>
+      <label class="search" style="height:52px"><span class="sub">Your price ¥</span><input id="sp" type="number" data-in="sellPrice" value="${S.sellPrice}" style="font-size:18px;font-weight:700"><span style="font-size:12px;font-weight:600;padding:4px 8px;border-radius:8px;background:${cb};color:${cc}">${price ? ct : ''}</span></label>
+      <div class="row" style="justify-content:space-between"><span class="sub">Listing fee (2.5%)</span><span>${yen(fee)}</span></div>
+      <div class="row" style="justify-content:space-between"><span class="sub">You receive if sold</span><span class="price">${yen(Math.max(0, price - fee))}</span></div>
+      <div class="row" style="justify-content:space-between"><span class="sub">Listing lasts</span><span>14 days · returns to your PC if unsold</span></div>
+      <div style="flex:1"></div>${S.sellDone ? `<div class="card" style="background:#183326;color:#BDEBCB">${p.name} is listed for ${yen(price)}. Follow it in My listings.</div>` : ''}
+      <button class="primary" data-a="list" ${price ? '' : 'disabled'}>List ${p.name} for ${yen(price)}</button></div>`;
+}
+
+function mineView() {
+  const tag = (t, c, b) => `<span class="tag" style="color:${c};background:${b}">${t}</span>`;
+  const p = PARTY.find((x) => x.id === S.sellId);
+  const rows = [['Geodude Lv. 14', 'Sold to Mira · ¥877 received', '¥900', tag('Sold', '#BDEBCB', '#183326'), '—', ''],
+    ['Rare Candy × 3', S.claimed ? 'Money claimed' : 'Sold · money waiting', '¥26,700', tag(S.claimed ? 'Claimed' : 'Sold', '#BDEBCB', '#183326'), '—', S.claimed ? '' : '<button class="btn" data-a="claim">Claim ¥26,032</button>'],
+    ['Oddish Lv. 9', 'No buyer in 14 days', '¥700', tag('Expired', '#F2B27A', '#3A2614'), '—', '<button class="btn">Return to PC</button>']];
+  if (S.sellDone) rows.push([p.name + ' Lv. ' + p.lv, 'Listed just now', yen(+S.sellPrice), tag('Active', '#D7E1EC', '#24364D'), '14 days', '<button class="btn" data-a="cancel">Cancel</button>']);
+  const g = 'display:grid;grid-template-columns:minmax(0,2fr) 110px 110px 120px 150px;gap:10px;align-items:center';
+  return `<div class="main" style="padding:14px 20px;gap:6px"><div style="${g};padding:0 12px;color:var(--dim);font-size:11px;text-transform:uppercase"><span>Listing</span><span>Price</span><span>Status</span><span>Time left</span><span></span></div>
+    ${rows.map((r) => `<div class="card" style="${g};min-height:52px"><span><div class="name">${r[0]}</div><div class="sub">${r[1]}</div></span><span class="price">${r[2]}</span>${r[3]}<span style="color:#C4D0DD">${r[4]}</span><span>${r[5]}</span></div>`).join('')}</div>`;
+}
+function logView() {
+  const col = { Sold: '#7FD8C9', Bought: '#F2B27A', Listed: '#C4D0DD', Claimed: '#7FD8C9' };
+  return `<div class="main" style="padding:14px 20px;gap:6px">${S.log.map((l) => `<div class="card" style="display:grid;grid-template-columns:120px 90px 1fr 120px;gap:12px;align-items:center;min-height:46px"><span class="sub">${l.when}</span><b style="color:${col[l.kind]};font-size:12px">${l.kind}</b><span>${esc(l.text)}</span><b style="text-align:right;color:${l.amount.startsWith('+') ? '#7FD8C9' : 'var(--text)'}">${l.amount}</b></div>`).join('')}</div>`;
+}
+
+function popups() {
+  let h = '';
+  const l = S.pop && avail().find((x) => x.id === S.pop.id);
+  if (l && S.pop.kind === 'info') h += `<button class="ghost" data-a="closepop" aria-label="Close" style="position:absolute;inset:0;background:rgba(4,8,14,.35)"></button>
+    <div class="pop" style="left:64px;top:150px;width:300px"><div class="row" style="gap:10px">${av(l.name, l.origin, 44)}<div><b style="font-size:15px">Lv. ${l.lv} ${esc(l.nick || l.name)}${l.nick ? ' (' + l.name + ')' : ''}</b><div class="mute">${l.types}</div></div></div>
+    <div style="display:grid;grid-template-columns:78px 1fr;gap:3px 8px"><span class="mute">OT</span><b>${esc(l.ot)}</b><span class="mute">HP</span><b>${l.hp} / ${l.hp}</b><span class="mute">Ability</span><b>${l.ability}${l.hidden ? ' (hidden)' : ''}</b><span class="mute">Nature</span><b>${l.nature}</b><span class="mute">Held item</span><b>${l.item}</b><span class="mute">EVs</span><b>${l.evs.join(' / ')} <span class="mute" style="font-weight:400">(${sum(l.evs)} / 510)</span></b></div>
+    <div class="row" style="gap:4px">${l.ivs.map((v, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span class="mute" style="font-size:10px">${STATS[i]}</span>${ivc(v)}</div>`).join('')}</div>
+    <div class="mute" style="font-size:11px;text-transform:uppercase">Moves</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">${l.moves.map((m) => `<span class="mv">${m}</span>`).join('')}</div>
+    <button class="primary" style="background:#142032;color:#F3F6FA;height:44px" data-a="buy" data-id="${l.id}">Buy this Pokémon</button></div>`;
+  if (l && S.pop.kind === 'nature') { const n = NATURES[l.nature]; h += `<button class="ghost" data-a="closepop" aria-label="Close" style="position:absolute;inset:0"></button>
+    <div class="pop" style="left:300px;top:180px;width:230px;font-size:13px"><b style="font-size:15px">${l.nature}</b>${n ? `<b style="color:#0F6B5E">+10% ${STAT_NAMES[n[0]]}</b><b style="color:#A3361F">−10% ${STAT_NAMES[n[1]]}</b><span class="mute">Good for a Pokémon that relies on ${STAT_NAMES[n[0]]} and doesn’t need ${STAT_NAMES[n[1]]}.</span>` : '<span class="mute">A neutral nature: no stat goes up or down.</span>'}</div>`; }
+  const c = S.confirm && avail().find((x) => x.id === S.confirm);
+  if (c) { const after = S.balance - c.price, ok = after >= 0, cap = 10 + S.badges * 10;
+    const warns = [...(c.lv > cap ? [`Lv. ${c.lv} ${c.nick || c.name} won’t obey you yet: with ${S.badges} badges, traded Pokémon obey up to Lv. ${cap}.`] : []), 'Characters on a Nuzlocke or Soullink run can’t trade. This purchase goes to your normal character.'];
+    h += `<div class="overlay"><div class="modal"><div class="row" style="gap:12px">${av(c.name, c.origin, 48)}<div><b style="font-size:18px">Buy Lv. ${c.lv} ${esc(c.nick || c.name)}?</b><div class="sub">from ${esc(c.ot)} · caught in ${c.origin}</div></div></div>
+    ${warns.map((w) => `<div class="warn">⚠ <span>${w}</span></div>`).join('')}
+    <div class="row" style="justify-content:space-between"><span class="sub">Price</span><span class="price">${yen(c.price)}</span></div>
+    <div class="row" style="justify-content:space-between"><span class="sub">Balance now</span><span>${yen(S.balance)}</span></div>
+    <div class="row" style="justify-content:space-between"><span class="sub">Balance after</span><b style="color:${ok ? 'inherit' : '#FFB3B3'}">${ok ? yen(after) : 'Not enough money'}</b></div>
+    <div class="row" style="gap:10px"><button class="btn" style="flex:1;height:48px" data-a="nobuy">Cancel</button><button class="primary" style="flex:1" data-a="yesbuy" ${ok ? '' : 'disabled'}>${ok ? 'Buy now' : 'Not enough money'}</button></div></div></div>`; }
+  return h;
+}
+
+function render() {
+  const focus = document.activeElement, fid = focus && focus.dataset ? focus.dataset.in + '|' + (focus.dataset.i || '') : null, caret = focus && focus.selectionStart;
+  document.documentElement.style.setProperty('--accent', REGION[S.regionHere]);
+  const tabs = [['pokemon', 'Pokémon'], ['items', 'Item market'], ['sell', 'Sell'], ['mine', 'My listings'], ['log', 'Trade log']];
+  const view = { pokemon: pokemonView, items: itemsView, sell: sellView, mine: mineView, log: logView }[S.tab]();
+  document.getElementById('app').innerHTML = `
+    <div class="hdr"><span class="bar"></span><div><div class="title">GLOBAL TRADE LINK</div><div class="sub">${S.regionHere} Exchange</div></div>
+      <span class="clock">08:30 · Morning · Winter</span><div class="bal"><span class="sub">Balance</span><b>${yen(S.balance)}</b></div><button class="x" aria-label="Close GTL">✕</button></div>
+    <div class="tabs">${tabs.map(([k, t]) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${t}${k === 'mine' && !S.claimed ? '<span class="badge">1</span>' : ''}</button>`).join('')}
+      <label class="sub" style="margin-left:auto">Region you are in <select data-in="regionHere" style="height:32px;border-radius:8px;background:var(--panel);border:1px solid var(--line)">${Object.keys(REGION).map((r) => `<option ${r === S.regionHere ? 'selected' : ''}>${r}</option>`).join('')}</select></label></div>
+    <div class="body">${view}</div>${S.adv && S.tab === 'pokemon' ? advView() : ''}${popups()}
+    <span class="note">Mockup · sample data · icons are placeholders for baked/ui/icons</span>`;
+  if (fid) { const el = [...document.querySelectorAll('[data-in]')].find((e) => e.dataset.in + '|' + (e.dataset.i || '') === fid); if (el) { el.focus(); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {} } }
+}
+
+// ---------------------------------------------------------------- events
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, id = +b.dataset.id;
+  const clampIv = (v) => Math.max(0, Math.min(31, v));
+  switch (a) {
+    case 'tab': S.tab = b.dataset.v; S.adv = false; S.pop = null; break;
+    case 'sort': S.sort = b.dataset.v; break;
+    case 'adv': S.adv = !S.adv; break;
+    case 'select': S.selected = id; break;
+    case 'info': S.selected = id; S.pop = { id, kind: 'info' }; break;
+    case 'nature': S.pop = { id, kind: 'nature' }; break;
+    case 'closepop': S.pop = null; break;
+    case 'buy': S.pop = null; S.selected = id; S.confirm = id; break;
+    case 'nobuy': S.confirm = null; break;
+    case 'yesbuy': { const c = L.find((x) => x.id === S.confirm); S.balance -= c.price; S.bought.push(c.id); S.log.unshift({ when: 'Now', kind: 'Bought', text: `${c.nick || c.name} Lv. ${c.lv} from ${c.ot}`, amount: '−' + yen(c.price) }); S.confirm = null; S.selected = null; break; }
+    case 'fset': S.f[b.dataset.k] = b.dataset.v; break;
+    case 'ftoggle': S.f[b.dataset.k] = !S.f[b.dataset.k]; break;
+    case 'ivstep': S.f.ivMin[+b.dataset.i] = clampIv(S.f.ivMin[+b.dataset.i] + +b.dataset.d); break;
+    case 'perfect': S.f.perfect = Math.max(0, Math.min(6, S.f.perfect + +b.dataset.d)); break;
+    case 'tpl': S.f = { ...copy(DEF), ...copy(S.templates[+b.dataset.i].f) }; break;
+    case 'save': S.templates.push({ name: 'My search ' + (S.templates.length + 1), f: copy(S.f) }); break;
+    case 'clear': S.f = copy(DEF); break;
+    case 'cat': S.cat = b.dataset.v; break;
+    case 'item': S.itemId = b.dataset.v; S.qty = 1; break;
+    case 'qty': { const it = ITEMS.find((x) => x.id === S.itemId); S.qty = Math.max(1, Math.min(sum(it.book.map((x) => x[1])), S.qty + +b.dataset.d)); break; }
+    case 'buyitem': { const it = ITEMS.find((x) => x.id === S.itemId), t = +b.dataset.total; S.balance -= t; S.log.unshift({ when: 'Now', kind: 'Bought', text: `${it.name} × ${S.qty}`, amount: '−' + yen(t) }); S.qty = 1; break; }
+    case 'sellpick': { S.sellId = b.dataset.v; const p = PARTY.find((x) => x.id === S.sellId); S.sellPrice = Math.round(AVG[p.name] * .96 / 100) * 100; S.sellDone = false; break; }
+    case 'list': { const p = PARTY.find((x) => x.id === S.sellId), fee = Math.max(25, Math.round(S.sellPrice * .025)); S.balance -= fee; S.sellDone = true; S.log.unshift({ when: 'Now', kind: 'Listed', text: `${p.name} Lv. ${p.lv} for ${yen(S.sellPrice)}`, amount: '−' + yen(fee) + ' fee' }); break; }
+    case 'cancel': S.sellDone = false; break;
+    case 'claim': S.claimed = true; S.balance += 26032; S.log.unshift({ when: 'Now', kind: 'Claimed', text: 'Rare Candy × 3', amount: '+¥26,032' }); break;
+    default: return;
+  }
+  render();
+});
+document.addEventListener('input', (e) => {
+  const el = e.target, k = el.dataset.in; if (!k) return; const v = el.value;
+  if (k === 'query') S.query = v; else if (k === 'sellPrice') { S.sellPrice = v; S.sellDone = false; }
+  else if (k === 'regionHere') S.regionHere = v;
+  else if (k === 'ivMin' || k === 'ivMax') S.f[k][+el.dataset.i] = Math.max(0, Math.min(31, v === '' ? (k === 'ivMax' ? 31 : 0) : +v));
+  else if (k === 'evMin') S.f.evMin[+el.dataset.i] = Math.max(0, Math.min(252, +v || 0));
+  else if (k.startsWith('f.')) S.f[k.slice(2)] = v;
+  render();
+});
+render();
+</script>
+</body>
+</html>
